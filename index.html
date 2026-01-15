@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Souled Store — Full Clone (Animated + Carousels)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<style>
+
+  .cat {
+  text-decoration: none;
+  color: inherit;
+}
+
+  :root{--accent:#111827;--primary:#0f172a;--muted:#6b7280;--card:#ffffff;--bg:#f8fafc;--radius:12px;--shadow:0 8px 24px rgba(15,23,42,0.06);--max:1200px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:#0b1220;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:18px}
+
+  /* Header */
+  header.site{position:sticky;top:0;z-index:1000;background:#fff;border-bottom:1px solid rgba(2,6,23,0.04);backdrop-filter:blur(6px)}
+  .topbar{display:flex;align-items:center;gap:12px;padding:12px 18px}
+  .brand{font-weight:800;letter-spacing:1px}
+  .nav{display:flex;gap:12px;margin-left:16px}
+  .nav a{padding:8px 10px;border-radius:8px;color:var(--muted);font-size:14px}
+  .actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .search{display:flex;align-items:center;background:#f1f5f9;padding:8px 12px;border-radius:10px}
+  .search input{border:0;background:transparent;outline:none;width:240px}
+  .icon{background:var(--card);padding:8px;border-radius:10px;box-shadow:var(--shadow);cursor:pointer}
+  .mobile-toggle{display:none}
+
+  .fade-up{
+    animation: fadeUp both;
+  }
+  @keyframes fadeUp {
+    0% {
+      opacity: 0;
+      transform: translateY(10px) scale(0.5);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  /* Hero */
+  .hero{margin-top:14px;border-radius:14px;overflow:hidden;position:relative}
+  .hero .content{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;color:#fff;text-align:center;text-shadow:0 3px 18px rgba(0,0,0,0.7)}
+
+  /* Category grid */
+  .category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+  .cat{position:relative;border-radius:12px;overflow:hidden;height:120px;background:#fff;box-shadow:var(--shadow);cursor:pointer}
+  .cat img{width:100%;height:100%;object-fit:cover}
+  .cat .title{position:absolute;left:12px;bottom:12px;color:#fff;font-weight:800;text-shadow:0 4px 18px rgba(0,0,0,0.5)}
+
+  .cat-strip{display:flex;gap:12px;margin-top:12px;padding:12px 6px;overflow-x:auto;scroll-snap-type:x mandatory}
+  .cat-pill{flex:0 0 auto;min-width:120px;background:#fff;border-radius:12px;padding:10px;box-shadow:var(--shadow);text-align:center;scroll-snap-align:center}
+  .cat-pill img{width:64px;height:64px;border-radius:8px;object-fit:cover}
+
+  /* Product grid (kept for fallback) */
+  .products-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .card .media{height:260px;background:#eee}
+  .card .media img{width:100%;height:100%;object-fit:cover}
+  .card .meta{padding:12px}
+  .meta .cat{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+  .meta h3{font-size:15px;margin-top:8px}
+  .meta .price{font-weight:700;margin-top:10px}
+  .card .actions{display:flex;justify-content:space-between;padding:10px 12px}
+  .btn{padding:8px 12px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(2,6,23,0.06)}
+
+  /* Section spacing */
+  .section{margin-top:28px}
+  .section h2{font-size:20px;margin-bottom:10px}
+
+  /* Swiper custom size for horizontal product rows */
+  .swiper .card{height:100%}
+  .swiper-slide{display:flex;justify-content:center}
+
+  /* Reveal animations (hidden state) */
+  .reveal{opacity:0;transform:translateY(12px) scale(.99);transition:all .6s cubic-bezier(.2,.9,.2,1);will-change:transform,opacity}
+  .reveal.in-view{opacity:1;transform:none}
+  .reveal.slide-left{opacity:0;transform:translateX(-18px)}
+  .reveal.slide-left.in-view{opacity:1;transform:none}
+  .reveal.slide-right{opacity:0;transform:translateX(18px)}
+  .reveal.slide-right.in-view{opacity:1;transform:none}
+  .reveal.zoom{opacity:0;transform:scale(.94)}
+  .reveal.zoom.in-view{opacity:1;transform:none}
+
+  @media (max-width:1000px){.products-grid{grid-template-columns:repeat(2,1fr)}.category-grid{grid-template-columns:repeat(3,1fr)}.search input{width:140px}}
+  @media (max-width:720px){.nav{display:none}.mobile-toggle{display:block;margin-right:6px}.search input{display:none}.wrap{padding:12px}.category-grid{grid-template-columns:repeat(2,1fr)}.hero .swiper{height:36vh}}
+  @media (max-width:420px){.category-grid{grid-template-columns:1fr}.products-grid{grid-template-columns:1fr}.topbar{padding:10px}.brand{font-size:18px}}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="mobile-toggle icon" id="openMenu">☰</button>
+      <div class="brand">ARYA STORE</div>
+      <nav class="nav" aria-label="primary nav">
+        <a href="index.html">Men</a>
+        <a href="women.html">Women</a>
+        <a href="#">New</a>
+        <a href="#"></a>
+      </nav>
+    </div>
+
+    <div class="actions">
+      <div class="search" role="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" style="opacity:.7;margin-right:8px"><path d="M21 21l-4.35-4.35" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        <input placeholder="Search products..." aria-label="Search products" />
+      </div>
+      <a href="LOGIN.HTML" class="icon" aria-label="account">👤</a>
+      <button class="icon" aria-label="wishlist">♡</button>
+      <button class="icon" aria-label="cart">🛒</button>
+    </div>
+  </div>
+  <div id="mobileNav" style="display:none;background:#fff;border-top:1px solid rgba(2,6,23,0.04)">
+    <div class="wrap" style="padding:12px;display:flex;flex-direction:column;gap:8px">
+      <a href="#">Men</a>
+      <a href="women.html">Women</a>
+      <a href="#">New</a>
+      <a href="#">Collections</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- HERO SWIPER with dynamic captions -->
+  <section class="hero reveal" data-anim="zoom">
+    <div class="swiper heroSwiper" style="width:100%;height:50vh;border-radius:14px;overflow:hidden;">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide" data-title="NEW WINTERWEAR COLLECTION" data-sub="Stay warm in style this season" style="background:url('image/hero\ \(1\).jpg') center/cover"></div>
+        <div class="swiper-slide" data-title="FRESH ON DECK" data-sub="Latest Anime Collection" style="background:url('image/hero\ \(2\).jpg') center/cover"></div>
+        <div class="swiper-slide" data-title="TOP PICKS OF THE WEEK" data-sub="Curated favourites just for you" style="background:url('image/hero\ \(3\).jpg') center/cover"></div>
+        <div class="swiper-slide" data-title="WINTER ESSENTIALS" data-sub="Premium jackets & hoodies" style="background:url('image/hero\ \(1\).jpg') center/cover"></div>
+      </div>
+      <div class="dynamic-caption" id="dynamicCaption" style="position:absolute;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,0.7)">
+        <h1 id="capTitle" style="font-size:38px;font-weight:800"></h1>
+        <p id="capSub" style="margin-top:8px;font-size:18px;opacity:.95"></p>
+        <button class="btn" style="margin-top:14px">Shop Now</button>
+      </div>
+      <div class="swiper-pagination"></div>
+      <div class="swiper-button-next"></div>
+      <div class="swiper-button-prev"></div>
+    </div>
+  </section>
+
+  <!-- Categories (grid + scroll snap) -->
+  <section class="section reveal" data-anim="fade-up">
+    <h2>Categories</h2>
+   <div class="category-grid">
+  <a href="winter section.html" class="cat">
+    <img src="image/hero (1).jpg">
+    <div class="title">Winterwear</div>
+  </a>
+
+  <a href="shirts.html" class="cat">
+    <img src="image/hero (2).jpg">
+    <div class="title">Shirts</div>
+  </a>
+
+  <a href="oversized.html" class="cat">
+    <img src="image/hero (3).jpg">
+    <div class="title">Oversized T-Shirts</div>
+  </a>
+
+  <a href="jeans.html" class="cat">
+    <img src="image/hero (2).jpg">
+    <div class="title">Jeans</div>
+  </a>
+
+  <a href="sneakers.html" class="cat">
+    <img src="image/hero (3).jpg">
+    <div class="title">Sneakers</div>
+  </a>
+
+  <a href="pants.html" class="cat">
+    <img src="image/hero (1).jpg">
+    <div class="title">Pants</div>
+  </a>
+
+  <a href="polo.html" class="cat">
+    <img src="image/hero (3).jpg">
+    <div class="title">Polo</div>
+  </a>
+
+  <a href="bags.html" class="cat">
+    <img src="image/hero (3).jpg">
+    <div class="title">Backpacks</div>
+  </a>
+</div>
+
+
+  </section>
+
+  <!-- New Arrivals carousel (Option B: horizontal swiper row) -->
+  <section class="section reveal" data-anim="slide-left">
+    <h2>New Arrivals</h2>
+    <div class="swiper newArrivalsSwiper" style="padding-bottom:28px">
+      <div class="swiper-wrapper">
+        <!-- Repeat slides: use many for swipe -->
+        <div class="swiper-slide fade-up" style="width:220px">
+          <article class="card"><div class="media"><img src="image/hero (3).jpg" loading="lazy"></div><div class="meta"><div class="cat">HOODIES</div><h3>Grey Zip Hoodie</h3><div class="price">₹1,999</div></div></article>
+        </div>
+        <div class="swiper-slide fade-up" style="width:220px">
+          <article class="card"><div class="media"><img src="image/hero (2).jpg" loading="lazy"></div><div class="meta"><div class="cat">JACKETS</div><h3>Bomber Jacket</h3><div class="price">₹3,499</div></div></article>
+        </div>
+        <div class="swiper-slide fade-up" style="width:220px">
+          <article class="card"><div class="media"><img src="image/hero (1).jpg" loading="lazy"></div><div class="meta"><div class="cat">TEES</div><h3>Anime Oversized Tee</h3><div class="price">₹1,299</div></div></article>
+        </div>
+        <div class="swiper-slide fade-up" style="width:220px">
+          <article class="card"><div class="media"><img src="image/hero (2).jpg" loading="lazy"></div><div class="meta"><div class="cat">WINTER</div><h3>Classic Puffer</h3><div class="price">₹2,999</div></div></article>
+        </div>
+        <div class="swiper-slide fade-up" style="width:220px">
+          <article class="card"><div class="media"><img src="image/hero (1).jpg" loading="lazy"></div><div class="meta"><div class="cat">TEES</div><h3>Retro Band Tee</h3><div class="price">₹799</div></div></article>
+        </div>
+        <div class="swiper-slide" style="width:220px">
+          <article class="card"><div class="media"><img src="image/hero (3).jpg" loading="lazy"></div><div class="meta"><div class="cat">HOODIES</div><h3>Pullover Hoodie</h3><div class="price">₹1,099</div></div></article>
+        </div>
+        <div class="swiper-slide" style="width:220px">
+          <article class="card"><div class="media"><img src="/mnt/data/1000118511.jpg" loading="lazy"></div><div class="meta"><div class="cat">JACKETS</div><h3>Windcheater</h3><div class="price">₹1,799</div></div></article>
+        </div>
+        <div class="swiper-slide" style="width:220px">
+          <article class="card"><div class="media"><img src="/mnt/data/1000118510.jpg" loading="lazy"></div><div class="meta"><div class="cat">ACCESSORIES</div><h3>Canvas Backpack</h3><div class="price">₹999</div></div></article>
+        </div>
+      </div>
+      <!-- navigation -->
+      <div class="swiper-button-next"></div>
+      <div class="swiper-button-prev"></div>
+    </div>
+  </section>
+
+  <!-- Another product row (grid fallback with reveal) -->
+  <section class="section reveal" data-anim="slide-right">
+    <h2>Staff Picks</h2>
+    <div class="products-grid">
+      <article class="card"><div class="media"><img src="image/top1.jpg" loading="lazy"></div><div class="meta"><div class="cat">TEES</div><h3>Minimal Tee</h3><div class="price">₹499</div></div></article>
+      <article class="card"><div class="media"><img src="image/top2.jpg" loading="lazy"></div><div class="meta"><div class="cat">HOODIES</div><h3>Graphic Pullover</h3><div class="price">₹1,299</div></div></article>
+      <article class="card"><div class="media"><img src="image/top3.jpg" loading="lazy"></div><div class="meta"><div class="cat">JACKETS</div><h3>Utility Jacket</h3><div class="price">₹2,199</div></div></article>
+    </div>
+  </section>
+
+  <footer class="section" style="text-align:center;color:var(--muted);padding:28px 0">© <span id="year"></span> Souled Store clone — demo UI • Not for production use</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  // Mobile nav toggle
+  const openMenu = document.getElementById('openMenu');
+  const mobileNav = document.getElementById('mobileNav');
+  openMenu.addEventListener('click', ()=>{ mobileNav.style.display = mobileNav.style.display === 'block' ? 'none' : 'block'; });
+
+  // INIT Swiper (hero with dynamic captions)
+  const heroSwiper = new Swiper('.heroSwiper', {
+    loop: true,
+    effect: 'slide',
+    autoplay: { delay: 3500, disableOnInteraction: false },
+    pagination: { el: '.heroSwiper .swiper-pagination', clickable: true },
+    navigation: { nextEl: '.heroSwiper .swiper-button-next', prevEl: '.heroSwiper .swiper-button-prev' },
+    keyboard: { enabled: true },
+  });
+
+  // dynamic captions
+  const capTitle = document.getElementById('capTitle');
+  const capSub = document.getElementById('capSub');
+  function updateCaption(){
+    const active = document.querySelector('.heroSwiper .swiper-slide-active');
+    if(!active) return;
+    capTitle.textContent = active.dataset.title || '';
+    capSub.textContent = active.dataset.sub || '';
+  }
+  heroSwiper.on('slideChange', updateCaption);
+  updateCaption();
+
+  // Product carousel (existing productSwiper kept for any other sections)
+  const productSwiper = new Swiper('.productSwiper', { // if present
+    slidesPerView: 2,
+    spaceBetween: 16,
+    breakpoints: { 480: { slidesPerView: 2 }, 768: { slidesPerView: 3 }, 1024: { slidesPerView: 4 } },
+    pagination: { el: '.productSwiper .swiper-pagination', clickable: true },
+  });
+
+  // New Arrivals carousel (horizontal row)
+  const newArrivalsSwiper = new Swiper('.newArrivalsSwiper', {
+    loop: false,
+    slidesPerView: 1.2,
+    spaceBetween: 12,
+    navigation: { nextEl: '.newArrivalsSwiper .swiper-button-next', prevEl: '.newArrivalsSwiper .swiper-button-prev' },
+    breakpoints: {
+      480: { slidesPerView: 1.6 },
+      768: { slidesPerView: 2.6 },
+      1024: { slidesPerView: 3.8 }
+    }
+  });
+
+  // Reveal animations using IntersectionObserver (mixed animations)
+  const revealNodes = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        const el = entry.target;
+        const anim = el.dataset.anim || 'fade-up';
+        // apply appropriate class for variety
+        switch(anim){
+          case 'slide-left': el.classList.add('slide-left'); break;
+          case 'slide-right': el.classList.add('slide-right'); break;
+          case 'zoom': el.classList.add('zoom'); break;
+          default: el.classList.add('reveal');
+        }
+        requestAnimationFrame(()=> el.classList.add('in-view'));
+        obs.unobserve(el);
+      }
+    })
+  },{threshold:0.18,rootMargin:'0px 0px -8% 0px'});
+  revealNodes.forEach(n=>obs.observe(n));
+
+  // Footer year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // touch-friendly cat strip wheel handler
+  const catStrip = document.getElementById('catStrip');
+  if(catStrip){catStrip.addEventListener('wheel',(e)=>{ if(Math.abs(e.deltaY)>0){e.preventDefault();catStrip.scrollLeft+=e.deltaY;}},{passive:false});}
+</script>
+</body>
+</html>

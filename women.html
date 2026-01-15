@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Arya Store — Women's Collection</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<style>
+  :root{--accent:#111827;--primary:#0f172a;--muted:#6b7280;--card:#ffffff;--bg:#f8fafc;--radius:12px;--shadow:0 8px 24px rgba(15,23,42,0.06);--max:1200px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:#0b1220;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:18px}
+
+  /* Header */
+  header.site{position:sticky;top:0;z-index:1000;background:#fff;border-bottom:1px solid rgba(2,6,23,0.04);backdrop-filter:blur(6px)}
+  .topbar{display:flex;align-items:center;gap:12px;padding:12px 18px}
+  .brand{font-weight:800;letter-spacing:1px}
+  .nav{display:flex;gap:12px;margin-left:16px}
+  .nav a{padding:8px 10px;border-radius:8px;color:var(--muted);font-size:14px}
+  .nav a.active{color:var(--accent);background:rgba(15,23,42,0.05);font-weight:600}
+  .actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .search{display:flex;align-items:center;background:#f1f5f9;padding:8px 12px;border-radius:10px}
+  .search input{border:0;background:transparent;outline:none;width:240px}
+  .icon{background:var(--card);padding:8px;border-radius:10px;box-shadow:var(--shadow);cursor:pointer}
+  .mobile-toggle{display:none}
+
+  .fade-up{
+    animation: fadeUp both;
+  }
+  @keyframes fadeUp {
+    0% {
+      opacity: 0;
+      transform: translateY(10px) scale(0.5);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  
+  /* Hero Banner */
+  .women-hero {
+    margin-top: 14px;
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    height: 60vh;
+    background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.2)), 
+                url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80') center/cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: white;
+  }
+  
+  .women-hero-content {
+    max-width: 800px;
+    padding: 40px;
+    text-shadow: 0 3px 18px rgba(0,0,0,0.7);
+  }
+  
+  .women-hero h1 {
+    font-size: 48px;
+    font-weight: 900;
+    margin-bottom: 12px;
+  }
+  
+  .women-hero p {
+    font-size: 20px;
+    margin-bottom: 24px;
+    opacity: 0.95;
+  }
+
+  /* Category grid */
+  .category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+  .cat{position:relative;border-radius:12px;overflow:hidden;height:120px;background:#fff;box-shadow:var(--shadow);cursor:pointer}
+  .cat img{width:100%;height:100%;object-fit:cover}
+  .cat .title{position:absolute;left:12px;bottom:12px;color:#fff;font-weight:800;text-shadow:0 4px 18px rgba(0,0,0,0.5)}
+
+  .cat-strip{display:flex;gap:12px;margin-top:12px;padding:12px 6px;overflow-x:auto;scroll-snap-type:x mandatory}
+  .cat-pill{flex:0 0 auto;min-width:120px;background:#fff;border-radius:12px;padding:10px;box-shadow:var(--shadow);text-align:center;scroll-snap-align:center}
+  .cat-pill img{width:64px;height:64px;border-radius:8px;object-fit:cover}
+
+  /* Product grid */
+  .products-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .card .media{height:260px;background:#eee}
+  .card .media img{width:100%;height:100%;object-fit:cover}
+  .card .meta{padding:12px}
+  .meta .cat{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+  .meta h3{font-size:15px;margin-top:8px}
+  .meta .price{font-weight:700;margin-top:10px}
+  .card .actions{display:flex;justify-content:space-between;padding:10px 12px}
+  .btn{padding:8px 12px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(2,6,23,0.06)}
+  .btn.women-accent{background:#9d174d;color:#fff;}
+
+  /* Section spacing */
+  .section{margin-top:28px}
+  .section h2{font-size:20px;margin-bottom:10px}
+  
+  /* Special Collection Banner */
+  .special-banner {
+    background: linear-gradient(to right, #fdf2f8, #fce7f3);
+    border-radius: 14px;
+    padding: 40px;
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+  }
+  
+  .banner-content {
+    flex: 1;
+  }
+  
+  .banner-image {
+    flex: 1;
+    border-radius: 12px;
+    overflow: hidden;
+    height: 300px;
+  }
+  
+  .banner-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .special-banner h2 {
+    font-size: 32px;
+    color: #9d174d;
+    margin-bottom: 12px;
+  }
+  
+  .special-banner p {
+    font-size: 16px;
+    color: #6b7280;
+    margin-bottom: 20px;
+  }
+
+  /* Swiper custom size for horizontal product rows */
+  .swiper .card{height:100%}
+  .swiper-slide{display:flex;justify-content:center}
+
+  /* Reveal animations (hidden state) */
+  .reveal{opacity:0;transform:translateY(12px) scale(.99);transition:all .6s cubic-bezier(.2,.9,.2,1);will-change:transform,opacity}
+  .reveal.in-view{opacity:1;transform:none}
+  .reveal.slide-left{opacity:0;transform:translateX(-18px)}
+  .reveal.slide-left.in-view{opacity:1;transform:none}
+  .reveal.slide-right{opacity:0;transform:translateX(18px)}
+  .reveal.slide-right.in-view{opacity:1;transform:none}
+  .reveal.zoom{opacity:0;transform:scale(.94)}
+  .reveal.zoom.in-view{opacity:1;transform:none}
+
+  @media (max-width:1000px){.products-grid{grid-template-columns:repeat(2,1fr)}.category-grid{grid-template-columns:repeat(3,1fr)}.search input{width:140px}.special-banner{flex-direction:column}}
+  @media (max-width:720px){.nav{display:none}.mobile-toggle{display:block;margin-right:6px}.search input{display:none}.wrap{padding:12px}.category-grid{grid-template-columns:repeat(2,1fr)}.women-hero{height:40vh}.women-hero h1{font-size:32px}.women-hero p{font-size:16px}}
+  @media (max-width:420px){.category-grid{grid-template-columns:1fr}.products-grid{grid-template-columns:1fr}.topbar{padding:10px}.brand{font-size:18px}.special-banner{padding:20px}.special-banner h2{font-size:24px}}
+</style>
+
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="mobile-toggle icon" id="openMenu">☰</button>
+      <div class="brand">ARYA STORE</div>
+      <nav class="nav" aria-label="primary nav">
+        <a href="index.html">Men</a>
+        <a href="women.html" class="active">Women</a>
+        <a href="#">New</a>
+        <a href="#">Collections</a>
+      </nav>
+    </div>
+
+    <div class="actions">
+      <div class="search" role="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" style="opacity:.7;margin-right:8px"><path d="M21 21l-4.35-4.35" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        <input placeholder="Search products..." aria-label="Search products" />
+      </div>
+       <a href="login.html" class="icon" aria-label="account">👤</a>
+      <button class="icon" aria-label="wishlist">♡</button>
+      <button class="icon" aria-label="cart">🛒</button>
+    </div>
+  </div>
+  <div id="mobileNav" style="display:none;background:#fff;border-top:1px solid rgba(2,6,23,0.04)">
+    <div class="wrap" style="padding:12px;display:flex;flex-direction:column;gap:8px">
+      <a href="index.html">Home</a>
+      <a href="men.html">Men</a>
+      <a href="women.html" class="active">Women</a>
+      <a href="#">New</a>
+      <a href="#"></a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Hero Banner for Women -->
+  <section class="women-hero reveal" data-anim="zoom">
+    <div class="women-hero-content">
+      <h1 class="fade-up">ALL YOU WANT FOR CHRISTMAS IS HERE</h1>
+      <p class="fade-up">Discover the latest women's fashion trends & winter collections</p>
+      <button class="btn women-accent fade-up">SHOP WOMEN'S COLLECTION</button>
+    </div>
+  </section>
+  
+
+  <!-- Categories -->
+  <section class="section reveal" data-anim="fade-up">
+    <h2>Shop by Category</h2>
+    <div class="category-grid">
+      <div class="cat"><img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="dresses"><div class="title">Dresses</div></div>
+      <div class="cat"><img src="https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="tops"><div class="title">Tops & Tees</div></div>
+      <div class="cat"><img src="https://images.unsplash.com/photo-1582418702059-97ebafb35d09?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="jackets"><div class="title">Jackets</div></div>
+      <div class="cat"><img src="https://images.unsplash.com/photo-1544441893-675973e31985?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="jeans"><div class="title">Jeans</div></div>
+      <div class="cat"><img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="skirts"><div class="title">Skirts</div></div>
+      <div class="cat"><img src="https://images.unsplash.com/photo-1519457431-44ccd64a579b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="activewear"><div class="title">Activewear</div></div>
+      <div class="cat"><img src="https://images.unsplash.com/photo-1582418702059-97ebafb35d09?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="accessories"><div class="title">Accessories</div></div>
+      <div class="cat"><img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="shoes"><div class="title">Shoes</div></div>
+    </div>
+  </section>
+
+  <!-- Special Collection Banner -->
+  <section class="special-banner reveal" data-anim="slide-left">
+    <div class="banner-content">
+      <h2>NEW ARRIVALS</h2>
+      <p>Discover our latest winter collection with premium fabrics and contemporary designs. From cozy sweaters to elegant dresses, find everything you need for the season.</p>
+      <button class="btn women-accent">EXPLORE COLLECTION</button>
+    </div>
+    <div class="banner-image">
+      <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Women's New Arrivals">
+    </div>
+  </section>
+
+  <!-- Featured Products -->
+  <section class="section reveal" data-anim="slide-right">
+    <h2>Featured Products</h2>
+    <div class="products-grid">
+      <article class="card">
+        <div class="media">
+          <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" loading="lazy">
+        </div>
+        <div class="meta">
+          <div class="cat">DRESSES</div>
+          <h3>Floral Maxi Dress</h3>
+          <div class="price">₹2,499</div>
+        </div>
+        <div class="actions">
+          <button class="btn ghost">♡ Wishlist</button>
+          <button class="btn">Add to Cart</button>
+        </div>
+      </article>
+      
+      <article class="card">
+        <div class="media">
+          <img src="https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" loading="lazy">
+        </div>
+        <div class="meta">
+          <div class="cat">TOPS</div>
+          <h3>Silk Blouse</h3>
+          <div class="price">₹1,799</div>
+        </div>
+        <div class="actions">
+          <button class="btn ghost">♡ Wishlist</button>
+          <button class="btn">Add to Cart</button>
+        </div>
+      </article>
+      
+      <article class="card">
+        <div class="media">
+          <img src="https://images.unsplash.com/photo-1582418702059-97ebafb35d09?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" loading="lazy">
+        </div>
+        <div class="meta">
+          <div class="cat">JACKETS</div>
+          <h3>Winter Puffer Jacket</h3>
+          <div class="price">₹3,999</div>
+        </div>
+        <div class="actions">
+          <button class="btn ghost">♡ Wishlist</button>
+          <button class="btn">Add to Cart</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Winter Collection -->
+  <section class="section reveal" data-anim="slide-left">
+    <h2>Winter Essentials</h2>
+    <div class="products-grid">
+      <article class="card">
+        <div class="media">
+          <img src="https://images.unsplash.com/photo-1544441893-675973e31985?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" loading="lazy">
+        </div>
+        <div class="meta">
+          <div class="cat">JEANS</div>
+          <h3>High-Waist Jeans</h3>
+          <div class="price">₹1,899</div>
+        </div>
+        <div class="actions">
+          <button class="btn ghost">♡ Wishlist</button>
+          <button class="btn">Add to Cart</button>
+        </div>
+      </article>
+      
+      <article class="card">
+        <div class="media">
+          <img src="https://images.unsplash.com/photo-1519457431-44ccd64a579b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" loading="lazy">
+        </div>
+        <div class="meta">
+          <div class="cat">SWEATERS</div>
+          <h3>Cable Knit Sweater</h3>
+          <div class="price">₹2,299</div>
+        </div>
+        <div class="actions">
+          <button class="btn ghost">♡ Wishlist</button>
+          <button class="btn">Add to Cart</button>
+        </div>
+      </article>
+      
+      <article class="card">
+        <div class="media">
+          <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" loading="lazy">
+        </div>
+        <div class="meta">
+          <div class="cat">BOOTS</div>
+          <h3>Leather Ankle Boots</h3>
+          <div class="price">₹3,499</div>
+        </div>
+        <div class="actions">
+          <button class="btn ghost">♡ Wishlist</button>
+          <button class="btn">Add to Cart</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="section" style="text-align:center;color:var(--muted);padding:28px 0">© <span id="year"></span> Arya Store — Women's Collection • Not for production use</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  // Mobile nav toggle
+  const openMenu = document.getElementById('openMenu');
+  const mobileNav = document.getElementById('mobileNav');
+  openMenu.addEventListener('click', ()=>{ mobileNav.style.display = mobileNav.style.display === 'block' ? 'none' : 'block'; });
+
+  // Reveal animations using IntersectionObserver (mixed animations)
+  const revealNodes = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        const el = entry.target;
+        const anim = el.dataset.anim || 'fade-up';
+        // apply appropriate class for variety
+        switch(anim){
+          case 'slide-left': el.classList.add('slide-left'); break;
+          case 'slide-right': el.classList.add('slide-right'); break;
+          case 'zoom': el.classList.add('zoom'); break;
+          default: el.classList.add('reveal');
+        }
+        requestAnimationFrame(()=> el.classList.add('in-view'));
+        obs.unobserve(el);
+      }
+    })
+  },{threshold:0.18,rootMargin:'0px 0px -8% 0px'});
+  revealNodes.forEach(n=>obs.observe(n));
+
+  // Footer year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Add to cart functionality
+  document.querySelectorAll('.btn:not(.ghost):not(.women-accent)').forEach(button => {
+    if (button.textContent.includes('Add to Cart')) {
+      button.addEventListener('click', function() {
+        const productName = this.closest('.card').querySelector('h3').textContent;
+        const price = this.closest('.card').querySelector('.price').textContent;
+        alert(`Added ${productName} (${price}) to cart!`);
+        this.textContent = 'Added ✓';
+        this.style.background = '#10b981';
+        setTimeout(() => {
+          this.textContent = 'Add to Cart';
+          this.style.background = '';
+        }, 2000);
+      });
+    }
+  });
+
+  // Wishlist functionality
+  document.querySelectorAll('.btn.ghost').forEach(button => {
+    if (button.textContent.includes('Wishlist')) {
+      button.addEventListener('click', function() {
+        const productName = this.closest('.card').querySelector('h3').textContent;
+        if (this.textContent.includes('♡')) {
+          this.textContent = '♥ Added';
+          this.style.color = '#9d174d';
+          alert(`Added ${productName} to wishlist!`);
+        } else {
+          this.textContent = '♡ Wishlist';
+          this.style.color = '';
+        }
+      });
+    }
+  });
+</script>
+</body>
+</html>
